@@ -2,6 +2,10 @@
 
 [English](README_en.md)
 
+<img src="doc/images/cardputer.jpg" width="600" alt="Cardputer の画面に「死霊騎士ヴァイオ」のタイトル画面が表示されている写真">
+
+*Cardputer の実機で動作中の画面。ゲームは「[死霊騎士ヴァイオ](https://www.lsigame.com/pb-1000/softlib/pbsoft1.htm#VAIO)」 (C)1989 Jun Amano（本リポジトリには含まれません）*
+
 M5Stack Cardputer (ESP32-S3) で動作する、カシオ PB-1000 ポケットコンピュータのエミュレータです。内蔵のキーボード・液晶・スピーカー・microSD だけで動き、追加の配線は要りません。
 
 HD61700 CPU コアは C 言語、周辺機器の処理は MicroPython で実装しています。[Raspberry Pi Pico 2 版](https://github.com/MobileFF/PB-1000emu_pico2) からの移植です。

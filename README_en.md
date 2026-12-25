@@ -2,6 +2,10 @@
 
 [日本語](README.md)
 
+<img src="doc/images/cardputer.jpg" width="600" alt="Photo of a Cardputer showing the title screen of Undead Knight VAIO">
+
+*Running on a real Cardputer. Game: [Undead Knight "VAIO"](https://www.lsigame.com/pb-1000/softlib/pbsoft1.htm#VAIO), (C)1989 Jun Amano (not included in this repository)*
+
 A Casio PB-1000 pocket computer emulator for the M5Stack Cardputer (ESP32-S3). It runs entirely on the built-in keyboard, LCD, speaker and microSD slot, with no extra wiring.
 
 The HD61700 CPU core is written in C and the peripheral logic in MicroPython. It is a port of the [Raspberry Pi Pico 2 version](https://github.com/MobileFF/PB-1000emu_pico2).
