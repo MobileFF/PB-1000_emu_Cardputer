@@ -10,7 +10,7 @@
 #   COPY_DIR  local copy of src/ for building (default: ~/projects/hd61700_cardputer)
 #
 # What it does:
-#   1. Copies esp32_board_backup/M5STACK_CARDPUTER/ into
+#   1. Copies boards/M5STACK_CARDPUTER/ into
 #      $MPY_DIR/ports/esp32/boards/M5STACK_CARDPUTER/, rewriting the freeze()
 #      paths in manifest.py to this project's actual location.
 #   2. Copies src/ to $COPY_DIR/src (a local disk) and builds from there. Building
@@ -35,7 +35,7 @@ BUILD="$PORT/build-$BOARD"
 
 # 1. Board definition
 mkdir -p "$BOARD_DIR"
-cp "$PROJ"/esp32_board_backup/$BOARD/* "$BOARD_DIR/"
+cp "$PROJ"/boards/$BOARD/* "$BOARD_DIR/"
 # freeze("<any path>/PB-1000_emu_cardputer/mp...") -> this project's mp/
 sed -i -E "s#\"[^\"]*/PB-1000_emu_cardputer/mp#\"$PROJ/mp#g" "$BOARD_DIR/manifest.py"
 grep -q "\"$PROJ/mp\"" "$BOARD_DIR/manifest.py" || { echo "manifest.py path rewrite failed" >&2; exit 1; }

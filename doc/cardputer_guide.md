@@ -153,10 +153,10 @@ bash ~/gdrive/M5Stack/PB-1000_emu_cardputer/tools/build_cardputer.sh clean  # �
 
 スクリプトがすること:
 
-1. `esp32_board_backup/M5STACK_CARDPUTER/` を MicroPython の
+1. `boards/M5STACK_CARDPUTER/` を MicroPython の
    `ports/esp32/boards/M5STACK_CARDPUTER/` にコピーし、`manifest.py` の freeze パスを
    この PC の `mp/` に書き換える。**ボード定義の編集は必ず Drive 側の
-   `esp32_board_backup/` で行う**(MicroPython 側のコピーは毎回上書きされる)。
+   `boards/` で行う**(MicroPython 側のコピーは毎回上書きされる)。
 2. `src/*.c`・`*.h`・`micropython_esp32.cmake` を `~/projects/hd61700_cardputer/src/` に
    コピーし、そこを `USER_C_MODULES` にする(Drive 上を直接ビルドすると mtime の問題で
    差分ビルドが変更を拾わないことがあるため)。
@@ -283,11 +283,11 @@ mpremote connect /dev/ttyACM0 run mp/test/test_lcd_cardputer.py
 
 ### 4. ボード定義
 
-`ports/esp32/boards/M5STACK_CARDPUTER/` (このリポジトリの外、
-MicroPython フォーク側) に配置。PSRAM なし (ESP32-S3FN8, Flash 8MB)
-構成で、既存の `M5STACK_ATOMS3_LITE` ボード定義を土台にしている。
-現時点では GDrive 側にミラーされていないため、必要であれば
-`hardware/` 等に控えを置くことを検討する。
+このリポジトリの `boards/M5STACK_CARDPUTER/` にある(旧名 `esp32_board_backup/`)。
+`tools/build_cardputer.sh` がビルドのたびに MicroPython の
+`ports/esp32/boards/M5STACK_CARDPUTER/` へコピーする。PSRAM なし
+(ESP32-S3FN8, Flash 8MB) 構成で、`M5STACK_ATOMS3_LITE` のボード定義を
+土台にしている。
 
 ## 既知のハードウェア特性 (実機デバッグで判明)
 
@@ -843,7 +843,7 @@ Piotr Piatek 氏の PB-1000 エミュレータのコードを移植したもの�
   `__init__` で初期化(`__getattr__` を経由して毎回例外メッセージを作らないように)。ステータス
   バーの 5x7 フォント辞書をモジュール定数 `_STATUS_FONT` に移し、同じメッセージを 2 回描いて
   いた処理を 1 回にした。
-- `esp32_board_backup/M5STACK_CARDPUTER/manifest.py`: `md100_link.py`・`md100_volume.py`・
+- `boards/M5STACK_CARDPUTER/manifest.py`(当時は `esp32_board_backup/` の下): `md100_link.py`・`md100_volume.py`・
   `draw_text.py` を追加し、`md100_dos.py`・`fdd_protocol.py` を外した。
 
 この時点ではファームウェアを作り直していない(翌 12-22 にビルド、下記)。ファームウェアを作り直さずに
@@ -865,7 +865,7 @@ ESP-IDF v5.5.2 と MicroPython v1.28.0 で、12-21 の変更を含むファー�
   `fdd_protocol`・`md100_dos` は入っていない。NimBLE も入っていない。
 - アプリのサイズ: 1,742,928 → 1,662,272 バイト。
 
-バックアップ(`esp32_board_backup/`)に足りなかったものが 3 つあり、追加した。どれも 8/21 の
+ボード定義の控え(`boards/`。当時の名前は `esp32_board_backup/`)に足りなかったものが 3 つあり、追加した。どれも 8/21 の
 ビルド PC 上だけで変更され、バックアップに戻されていなかったと考えられる:
 
 1. `sdkconfig.no_bt`(Bluetooth オフ)と、`mpconfigboard.h` の `MICROPY_PY_BLUETOOTH (0)`。

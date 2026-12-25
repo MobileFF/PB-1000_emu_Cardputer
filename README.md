@@ -162,7 +162,7 @@ PB-1000_emu_Cardputer/
 │   ├── st7789_cardputer.py      # LCD ドライバ
 │   ├── pb1000_cardputer.ini     # Cardputer 用の設定ファイル
 │   └── test/                    # テスト
-├── esp32_board_backup/  # MicroPython のボード定義（M5STACK_CARDPUTER）
+├── boards/              # MicroPython のボード定義（M5STACK_CARDPUTER）
 ├── tools/               # ビルドスクリプト、ディスクイメージ・設定の編集ツール
 ├── sample/              # BASIC と拡張機能のサンプル
 └── doc/                 # ドキュメント
