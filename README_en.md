@@ -1,59 +1,181 @@
-# PB-1000 Emulator for Raspberry Pi Pico 2
+# PB-1000 Emulator for M5Stack Cardputer
 
-A Casio PB-1000 pocket computer emulator running on Raspberry Pi Pico 2 (RP2350).
+[日本語](README.md)
 
-## Overview
+A Casio PB-1000 pocket computer emulator for the M5Stack Cardputer (ESP32-S3). It runs entirely on the built-in keyboard, LCD, speaker and microSD slot, with no extra wiring.
 
-This project emulates the Casio PB-1000 pocket computer, which is equipped with the HD61700 CPU. It combines a high-speed C CPU core with flexible MicroPython logic for peripheral handling, providing a powerful environment for both running original software and developing custom extensions.
+The HD61700 CPU core is written in C and the peripheral logic in MicroPython. It is a port of the [Raspberry Pi Pico 2 version](https://github.com/MobileFF/PB-1000emu_pico2).
 
-## Key Features
+> **ROM images are not included.** You need a ROM dump (`rom0.bin` and `rom1.bin`) taken from your own PB-1000.
 
-- **High-Performance CPU Core**: HD61700 instruction set implemented in C.
-- **MicroPython Framework**: Peripheral logic written in MicroPython, allowing easy customization.
-- **Modern Display Support**: ILI9341 (320x240) or ST7796 (480x320) TFT LCD, selectable via `pb1000.ini`, with touch interface (XPT2046).
-- **External Keyboard**: Supports HID USB keyboards (Host mode) and serial (UART) input.
-- **Storage**: SD Card support for saving/restoring RAM states, screenshots, and virtual FDD disk image operations.
-- **State Management**: Save/Load state functionality for RAM and registers.
-- **Communication**: Virtual RS-232C support via PIO UART.
-- **Subroutine Hooks**: Arbitrary Python/C functions can be triggered as callbacks when the PC reaches a specified address.
-- **Joystick Support**: Supports ATARI 9-pin joystick connections; directions and A/B buttons can be mapped to any key.
-- **Color Display Support**: Enables color display while maintaining compatibility with the PB-1000.
-- **Up to 104KB RAM**: Banks 2/3 of Page 1 (0x8000–0xFFFF) can be equipped with RAM, enabling up to 104KB of usable RAM.
+## Status
 
-## Quick Start
+| Model | Status |
+|---|---|
+| Cardputer (standard) | Confirmed on real hardware |
+| Cardputer ADV | Code only, untested on hardware (set `variant = adv` in `pb1000.ini`) |
 
-1.  **Hardware**: Prepare a Raspberry Pi Pico 2, an ILI9341 or ST7796 LCD, and (optional) SD card module. See [Hardware Guide](doc/hardware_guide_en.md) for details.
-2.  **Build**: Compile the custom MicroPython firmware. See [Build Guide](doc/build_guide_en.md).
-3.  **Flash**: Copy the generated `firmware.uf2` to your Pico 2.
-4.  **Setup**: Upload the Python files from `mp/` and your ROM images to `/roms/` or `/sd/`. See [Usage Guide](doc/usage_guide_en.md).
-5.  **Run**: The emulator starts automatically if `main.py` is present.
+| Feature | Status |
+|---|---|
+| ROM boot, display, key input | Confirmed |
+| microSD, profile selection, emulator menu | Confirmed |
+| BEEP | Sound output confirmed; not yet confirmed when triggered by the PB-1000 itself |
+| Virtual FDD (MD-100) | Rewritten in December 2026; not yet confirmed on hardware (PC tests pass) |
+| Virtual RS-232C (Grove port) | Data transfer not yet confirmed |
+| Clock setting over Wi-Fi (NTP) | Not yet confirmed on hardware |
+| Touch panel, joystick, USB keyboard | Not supported |
 
-## Documentation Index
+## Requirements
 
-- [Build Guide](doc/build_guide_en.md) - How to set up the build environment and compile firmware.
-- [Hardware Guide](doc/hardware_guide_en.md) - Wiring diagrams, BOM, and pin assignments.
-- [Usage Guide](doc/usage_guide_en.md) - Initial setup, ROM preparation, and operation manual.
-- [Development Guide](doc/dev_guide_en.md) - Code structure, internal APIs, and debugging tips.
+- M5Stack Cardputer and a USB-C cable that carries data
+- PB-1000 ROM images (`rom0.bin`, 6KB, and `rom1.bin`, 32KB)
+- A Linux PC for building, with ESP-IDF v5.5.2 and MicroPython v1.28.0
+- `esptool` (comes with ESP-IDF) and `mpremote` for flashing and file transfer
+- (Optional) a microSD card, for saved RAM and the virtual FDD
 
-*(Japanese documentation is available in files without the `_en` suffix)*
+## Setup
+
+Replace `/dev/ttyACM0` below with the port name on your system.
+
+### 1. Build
+
+No prebuilt firmware is provided, so you need to build it yourself.
+
+```bash
+mkdir -p ~/projects && cd ~/projects
+git clone --branch v5.5.2 --recursive https://github.com/espressif/esp-idf.git
+./esp-idf/install.sh esp32s3
+git clone --branch v1.28.0 https://github.com/micropython/micropython.git micropython.cardputer
+git clone https://github.com/MobileFF/PB-1000_emu_Cardputer.git
+
+bash PB-1000_emu_Cardputer/tools/build_cardputer.sh
+```
+
+The results go to `~/projects/hd61700_cardputer/out/`. To use other locations, set the environment variables `IDF_DIR`, `MPY_DIR` and `COPY_DIR`. After changing any `sdkconfig` file, rebuild with the `clean` argument.
+
+### 2. Flash
+
+> **Warning:** This overwrites the firmware currently on the device. If you are switching from a different firmware, files stored on the device may be lost too, so back up the whole flash first.
+
+1. Unplug the USB cable, plug it back in **while holding the G0 button**, wait about 2 seconds and release (download mode).
+2. Run:
+
+```bash
+source ~/projects/esp-idf/export.sh
+
+# Back up (if a different firmware is installed)
+python -m esptool --chip esp32s3 --port /dev/ttyACM0 -b 460800 --after no_reset \
+  read_flash 0 0x800000 cardputer_backup.bin
+
+# Flash
+python -m esptool --chip esp32s3 --port /dev/ttyACM0 -b 460800 \
+  write_flash 0x0 ~/projects/hd61700_cardputer/out/firmware_cardputer_full.bin
+```
+
+3. Power-cycle the device. It may not start by itself after being flashed from download mode.
+
+If the transfer stops partway, lower the speed to `-b 115200`. If flashing still fails, see section 3 of the [Cardputer Guide](doc/cardputer_guide.md) (Japanese).
+
+If the device keeps printing `The filesystem appears to be corrupted`, the previous firmware's file area is still there. Back up anything you need, erase everything with `esptool erase_flash`, and flash again.
+
+### 3. Copy the ROMs and the configuration file
+
+Both go in the device's internal flash. Run this in the folder that holds `rom0.bin` and `rom1.bin`:
+
+```bash
+mpremote connect /dev/ttyACM0 mkdir :/roms
+mpremote connect /dev/ttyACM0 cp rom0.bin :/roms/rom0.bin
+mpremote connect /dev/ttyACM0 cp rom1.bin :/roms/rom1.bin
+mpremote connect /dev/ttyACM0 cp ~/projects/PB-1000_emu_Cardputer/mp/pb1000_cardputer.ini :/pb1000.ini
+```
+
+**The emulator does not work properly if either is missing.** Without the ROMs the screen never changes; without `pb1000.ini` the text is garbled.
+
+Power-cycle the device and the emulator starts automatically. A blinking cursor at the top left, in CAL mode, means it is working.
+
+### 4. microSD card (optional)
+
+```text
+/sd/
+├── disks/disk1.img     # Virtual FDD disk image
+└── rams/<name>/        # Profile (saved RAM)
+```
+
+If there are profiles in `/sd/rams/`, a selection screen appears at startup. Choose with `Fn` + `;` / `.` and confirm with `Enter`. On a PC, you can read and write disk images with `tools/md100.py` or `tools/md100_gui.py`.
+
+## Keys
+
+Letters, digits and symbols work as printed on the keycaps. Keys specific to the PB-1000 are:
+
+| Cardputer | PB-1000 |
+|---|---|
+| `Enter` | EXE |
+| `Opt` / `Alt` | SHIFT |
+| `Ctrl` | CONTR |
+| `Fn` + `` ` `` (ESC) | BRK |
+| `Shift` + `Fn` + `` ` `` | CLS |
+| `Fn` + `;` `,` `.` `/` | Cursor ↑ ← ↓ → |
+| `Fn` + `Backspace` | DEL |
+| `Fn` + `1` to `4` | The four touch keys in the bottom row of the screen |
+| `Fn` + `5` | LCKEY |
+| `Fn` + `6` | MENU |
+| `Fn` + `7` | **Emulator menu** |
+| `Fn` + `8` / `9` | MEMO IN / MEMO |
+| `Fn` + `0` / `-` | IN / OUT |
+| `Fn` + `=` | CALC |
+| `Alt` + `` ` `` | KANA |
+
+The emulator menu lets you swap disks, save and load RAM, save the screen, change display colors, reset, and more. Choose with `Fn` + `;` / `.`, confirm with `Enter`, and go back with `Fn` + `` ` ``.
+
+## Configuration (`pb1000.ini`)
+
+These are the common settings. See the comments in [`mp/pb1000_cardputer.ini`](mp/pb1000_cardputer.ini) (Japanese) for the rest.
+
+| Section | Key | Description |
+|---|---|---|
+| `[cardputer]` | `variant` | `std` (standard) or `adv` |
+| `[cardputer]` | `enable_rs232` | Use the Grove port (G1/G2) as the virtual RS-232C |
+| `[display]` | `scale` / `x_offset` / `y_offset` | Display scale and position; a scale of `1.0` is recommended |
+| `[beep]` | `enable` / `freq_hz` / `duty` | BEEP sound |
+| `[disk]` | `enabled` / `path` / `readonly` | Virtual FDD |
+| `[wifi]` / `[ntp]` | `ssid` / `password` / `enable` | Clock setting at startup |
+
+The Wi-Fi password is stored in plain text. Do not publish a `pb1000.ini` that contains yours.
+
+## Documentation
+
+- [Cardputer Guide](doc/cardputer_guide.md) (Japanese) - pinout, build and flashing details, known issues, development log
+- [Architecture](doc/architecture_en.md) / [Memory Map](doc/memory_map_en.md)
+- [Development Guide](doc/dev_guide_en.md) / [Extension API](doc/extension_api_en.md) / [Hooks Guide](doc/ext_hooks_guide_en.md)
+- [Usage Guide](doc/usage_guide_en.md) / [Keymap Guide](doc/keymap_guide_en.md)
+
+Everything except the Cardputer Guide is based on the Pico 2 version. Some of it, such as wiring, build steps and touch operation, does not apply to the Cardputer.
 
 ## Project Structure
 
 ```text
-PB-1000_emu_AG2/
-├── src/                    # C Source (HD61700 CPU Core & Peripheral Wrappers)
-├── mp/                     # MicroPython code (System Logic & Drivers)
-├── doc/                    # Documentation & Guides
-├── hardware/               # KiCad Schematic and Hardware Design
-└── README_en.md            # This file
+PB-1000_emu_Cardputer/
+├── src/                 # C source (HD61700 CPU core, LCD controller)
+├── mp/                  # MicroPython code
+│   ├── main_cardputer.py        # Cardputer main program
+│   ├── cardputer_*.py           # Keyboard, BEEP and UART drivers
+│   ├── st7789_cardputer.py      # LCD driver
+│   ├── pb1000_cardputer.ini     # Configuration file for the Cardputer
+│   └── test/                    # Tests
+├── esp32_board_backup/  # MicroPython board definition (M5STACK_CARDPUTER)
+├── tools/               # Build script, disk image and settings editors
+├── sample/              # BASIC and extension samples
+└── doc/                 # Documentation
 ```
+
+`src/` and `mp/` share code with the Pico 2 version and also contain Pico 2-only files such as `main.py` and `usb_host_core.c`.
 
 ## License
 
 This project (the original code under `src/` and `mp/`, and the documentation) is released under the **GNU General Public License v3.0 (GPL-3.0)**. See [LICENSE](LICENSE) for the full text.
 
 ```
-PB-1000 emulator for Raspberry Pi Pico 2
+PB-1000 emulator for M5Stack Cardputer
 Copyright (C) 2026  MobileFF
 
 This program is free software: you can redistribute it and/or modify
@@ -75,7 +197,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 - **PB-1000 ROM images are not included.** The ROM is copyrighted by CASIO and is not distributed in this repository. Use a ROM image you have dumped from your own hardware (see the [Usage Guide](doc/usage_guide_en.md)).
 - **The HD61700 CPU core (`src/hd61700.c`/`.h`) is a C port of the MAME project's `hd61700.cpp`** (by Sandro Ronco, BSD-3-Clause license). Being a permissive license, incorporating it into this GPL-3.0 project is not a problem; the full copyright notice, conditions, and disclaimer are reproduced in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 - Regarding Piotr Piatek's PB-1000 emulator mentioned in "Acknowledgments": its source code is not included in this repository, and no code in this project is derived from it (it was used only as a behavioral reference). The virtual FDD (MD-100) layer, which in earlier versions was a port of that source, has been independently rewritten and replaced. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for details.
-- This project links **MicroPython** (MIT License), the **Raspberry Pi Pico SDK** (BSD-3-Clause), and **TinyUSB** (MIT License) at build time; details are also in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+- The Cardputer firmware links **MicroPython** (MIT License), **ESP-IDF** (Apache License 2.0), and **TinyUSB** (MIT License) at build time. Their sources are not included in this repository.
 
 ## Acknowledgments
 
