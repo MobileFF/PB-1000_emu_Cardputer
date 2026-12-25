@@ -1,0 +1,24 @@
+{
+    "deploy": [
+        "../deploy_nativeusb.md"
+    ],
+    "deploy_options": {
+        "flash_offset": "0"
+    },
+    "docs": "https://docs.m5stack.com/en/core/Cardputer",
+    "features": [
+        "BLE",
+        "WiFi",
+        "built-in keyboard",
+        "1.14in TFT LCD",
+        "microSD",
+        "IR",
+        "USB-C"
+    ],
+    "images": [],
+    "mcu": "esp32s3",
+    "product": "Cardputer",
+    "thumbnail": "",
+    "url": "https://shop.m5stack.com/products/m5stack-cardputer-kit-w-m5stamps3",
+    "vendor": "M5Stack"
+}

@@ -1,0 +1,6 @@
+# Bisection step 1/2 (2026-07-28): custom partition table ONLY (adds the
+# unused "coredump" partition from partitions.csv) with NO coredump
+# flash-write flags enabled. Isolates whether the partition table layout
+# change itself breaks boot, independent of the coredump-to-flash feature.
+# See project memory / doc/cardputer_guide.md.
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="boards/M5STACK_CARDPUTER/partitions.csv"

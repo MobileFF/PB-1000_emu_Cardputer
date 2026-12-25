@@ -1,0 +1,9 @@
+# Cardputer's USB-C port is wired directly to the ESP32-S3's native
+# USB-Serial/JTAG peripheral — there is no external USB-UART bridge chip.
+# GPIO43/44 (the SoC's default UART0 TX/RX pins) are also repurposed here
+# for I2S audio (SPK_LRCLK / MIC_CLK, see pins.csv) and are not exposed on
+# any connector. Without this, ESP-IDF's default console (UART0) produces
+# no visible output at all over the USB-C cable — not even the ROM boot
+# banner past the bootloader stage, and MicroPython's REPL is unreachable
+# (mpremote fails with "could not enter raw repl").
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y

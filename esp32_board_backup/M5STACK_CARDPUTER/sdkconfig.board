@@ -1,0 +1,11 @@
+# Custom partition table (adds a "coredump" partition — see partitions.csv
+# in this directory) and flash coredump, to diagnose an intermittent
+# crash that kills the console (native USB CDC) before any panic text
+# can be seen live. After a crash, reconnect and run:
+#   esptool.py --port /dev/ttyACMx --chip esp32s3 read_flash <coredump offset/size> coredump.bin
+# or use `idf.py coredump-info` / `espcoredump.py info_corefile` pointed
+# at this build's ELF + the coredump partition contents.
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="boards/M5STACK_CARDPUTER/partitions.csv"
+CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
+CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF=y
+CONFIG_ESP_COREDUMP_CHECKSUM_CRC32=y

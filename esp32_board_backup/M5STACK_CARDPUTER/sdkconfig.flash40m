@@ -1,0 +1,7 @@
+# 2026-12-22: The 2026-08-21 firmware (the last one confirmed working on the
+# device) has 40MHz in its bootloader/app image headers, but MicroPython
+# v1.28.0's ESP32_GENERIC_S3/sdkconfig.board sets 80MHz. Pinned to 40MHz to
+# match the known-good firmware. Remove this file from SDKCONFIG_DEFAULTS to
+# try 80MHz.
+CONFIG_ESPTOOLPY_FLASHFREQ_80M=n
+CONFIG_ESPTOOLPY_FLASHFREQ_40M=y

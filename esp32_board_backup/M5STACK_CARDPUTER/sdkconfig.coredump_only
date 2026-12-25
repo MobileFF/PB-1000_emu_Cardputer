@@ -1,0 +1,8 @@
+# Bisection step 2/2 (2026-07-28): coredump-to-flash enable flags ONLY,
+# layered on top of sdkconfig.partition_only (already confirmed safe on
+# its own this session). Isolates whether these specific flags are what
+# caused the 2026-07-26 "stuck at USB PID 303a:1001" regression, as
+# opposed to the partition table change (already ruled out).
+CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
+CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF=y
+CONFIG_ESP_COREDUMP_CHECKSUM_CRC32=y

@@ -1,0 +1,35 @@
+# Claude Code / エージェント設定
+.claude/
+CLAUDE.md
+.rules
+
+# 作業用メモ・バックアップ(コミット対象外)
+/references/
+/backup/
+/log/
+/MAME/
+/deploy_mpy/
+/photo/
+
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
+*.py[cod]
+mp/test/_tmp/
+
+# エディタ
+.vscode/
+
+# 実機の ROM・RAM イメージ、ディスクイメージ
+/roms/
+/rams/
+/disk/
+/disks/
+*.img
+
+# ビルド成果物
+/firmware/
+*.bin
+*.mpy
+*.uf2
